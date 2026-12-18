@@ -1,10 +1,10 @@
-# Kadunud saadetis
+# Kadunud raadiosaade
 
 Eestikeelne SQL-mäng, kus taastad tormi järel raadiosaadet. Sul on 75 minutit ja kuni neli edastust. Vali salvestised ja ühendused nii, et eetrisse jõuaks vähemalt kolm heliliiki ning koguneks vähemalt 180 punkti.
 
 ## Käivitamine
 
-Mängu saab avada serveris [Kadunud saadetis](http://5.222.36.249/kadunud-saadetis/).
+Mängu saab avada serveris [Kadunud raadiosaade](http://5.222.36.249/kadunud-saadetis/).
 
 Kohalikuks käivitamiseks ava terminal projekti kaustas ja käivita
 
