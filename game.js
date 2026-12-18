@@ -1,5 +1,5 @@
-import { schema, tasks } from './data.js?v=12';
-import { attachSqlCompletion } from './assets/sql-complete.js?v=12';
+import { schema, tasks } from './data.js?v=13';
+import { attachSqlCompletion } from './assets/sql-complete.js?v=13';
 const el = id => document.getElementById(id);
 const key = 'kadunud-raadiosaade-sql-v3';
 const skills = ['SELECT','FROM','DISTINCT','WHERE','võrdlused','AND','OR','IN','LIKE','ORDER BY','LIMIT','INNER JOIN','COUNT','SUM','GROUP BY','INSERT','UPDATE','DELETE'];
@@ -19,7 +19,7 @@ function save() {
 }
 function request(action, query = '') {
   return new Promise((resolve, reject) => {
-    const worker = new Worker('./worker.js?v=12');
+    const worker = new Worker('./worker.js?v=13');
     const timer = setTimeout(() => { worker.terminate(); reject(new Error('SQL-käsk võttis liiga kaua aega.')); }, 5000);
     const stop = () => { clearTimeout(timer); worker.terminate(); };
     worker.onmessage = ({ data }) => { stop(); data.error ? reject(new Error(data.error)) : resolve(data); };
