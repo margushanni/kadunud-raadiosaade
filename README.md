@@ -45,8 +45,8 @@ Mäng kasutab brauseris SQLite’i versiooni 3.49.1 teegi sql.js kaudu. Teegi li
 | 14 | SUM | 3 · Liida väärtused |
 | 15 | GROUP BY | 3 · Rühmita heliliigi järgi |
 | 16 | INSERT | 6 ja 7 · Lisa edastused |
-| 17 | DELETE | 4 · Eemalda vana edastus |
-| 18 | UPDATE | 5 · Muuda ühendust |
+| 17 | UPDATE | 5 · Muuda ühendust |
+| 18 | DELETE | 4 · Eemalda vana edastus |
 
 Näiteks ülesandes 5 saab muuta muusika ühendust käsuga
 

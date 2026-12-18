@@ -1,7 +1,7 @@
 import { schema, tasks } from './data.js';
 const el = id => document.getElementById(id);
 const key = 'kadunud-raadiosaade-sql-v3';
-const skills = ['SELECT','FROM','DISTINCT','WHERE','võrdlused','AND','OR','IN','LIKE','ORDER BY','LIMIT','INNER JOIN','COUNT','SUM','GROUP BY','INSERT','DELETE','UPDATE'];
+const skills = ['SELECT','FROM','DISTINCT','WHERE','võrdlused','AND','OR','IN','LIKE','ORDER BY','LIMIT','INNER JOIN','COUNT','SUM','GROUP BY','INSERT','UPDATE','DELETE'];
 let state = { stage: 0, finished: false, query: '' };
 try {
   const saved = JSON.parse(localStorage.getItem(key));

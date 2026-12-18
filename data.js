@@ -74,13 +74,13 @@ export const tasks = [
   {
     title: 'Eemalda vana edastus',
     goal: '„Tagasitee“ (reel_id 4) on vanas plaanis. Kustuta ainult selle salvestise rida transmissions-tabelist WHERE tingimusega.',
-    skills: [17],
+    skills: [18],
     reference: 'DELETE FROM transmissions WHERE reel_id = 4'
   },
   {
     title: 'Kiirenda muusika edastust',
     goal: 'Muuda „Tuule keelpillid“ (reel_id 2) ühenduseks Otseühendus (channel_id 1). Uuenda ainult selle salvestise rida.',
-    skills: [18],
+    skills: [17],
     reference: 'UPDATE transmissions SET channel_id = 1 WHERE reel_id = 2'
   },
   {
