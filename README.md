@@ -4,15 +4,43 @@ Eestikeelne SQL-mäng, kus taastad tormi järel raadiosaadet. Sul on 75 minutit 
 
 ## Käivitamine
 
-Käivita projekti kaustas kohalik veebiserver
+Mängu saab avada serveris [Kadunud saadetis](http://5.222.36.249/kadunud-saadetis/).
+
+Kohalikuks käivitamiseks ava terminal projekti kaustas ja käivita
 
     python -m http.server 8000
 
-Ava brauseris http://localhost:8000/.
+Seejärel ava brauseris [http://localhost:8000/](http://localhost:8000/).
 
-Uuri tabeleid ja vaadet options SQL-päringutega. Edastuse valimiseks lisa tulemusse reel_id ja channel_id. Kinnitatud valik kulutab aega ning muudab järgmiste päringute tulemusi. Kvaliteet alla 65 punkte ei anna.
+## Mängujuhend
 
-Mäng kasutab sql.js-i ja salvestab edenemise brauserisse. Sõltuvuse litsents asub failis vendor/LICENSE.
+Taasta raadiosaade 75 minutiga. Vali kuni neli edastust nii, et taastuks vähemalt kolm heliliiki ja koguneks vähemalt 180 punkti.
+
+1. Uuri SQL-töölaua jaotises „Tabelid ja seosed“ andmeid ning kirjuta SQL-päring.
+2. Käivita päring. Edastuse valimiseks lisa tulemusse `reel_id` ja `channel_id`. Vali rida, mille kvaliteet on vähemalt 65.
+3. Kinnita edastus. Järgmised päringud arvestavad allesjäänud aega ja varasemaid valikuid.
+4. Lõpeta saade nupuga „Lõpeta saade“ või jätka, kuni võimalused lõpevad. Uue katse jaoks vali „Alusta uuesti“.
+
+## Andmebaas
+
+Mäng kasutab brauseris SQLite’i versiooni 3.49.1 teegi sql.js kaudu. Edenemine salvestub brauserisse. Teegi litsents asub failis `vendor/LICENSE`.
+
+## SQL mängus
+
+| Tegevus | SQL-võimalus |
+| --- | --- |
+| Salvestiste ja ühenduste uurimine | `SELECT`, veergude valimine |
+| Sobiva kvaliteediga edastuste leidmine | `WHERE` |
+| Parimate võimaluste võrdlemine | `ORDER BY`, `LIMIT` |
+| Salvestiste ja edastuste seostamine | `JOIN` |
+| Heliliikide võrdlemine | `GROUP BY`, `COUNT` |
+
+Näiteks sobivate edastuste võrdlemiseks:
+
+    SELECT reel_id, channel_id, title, quality, points
+    FROM options
+    WHERE quality >= 65
+    ORDER BY points DESC;
 
 ## Avaldamine
 
