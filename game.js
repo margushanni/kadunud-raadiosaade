@@ -1,271 +1,117 @@
-import { schema, seed } from './data.js';
-
-const byId = id => document.getElementById(id);
-const query = byId('query');
-const storageKey = 'kadunud-saadetis-radio-v2';
-let state = { history: [], finished: false, query: '' };
+import { schema, tasks } from './data.js';
+const el = id => document.getElementById(id);
+const key = 'kadunud-raadiosaade-sql-v3';
+const skills = ['SELECT','FROM','DISTINCT','WHERE','võrdlused','AND','OR','IN','LIKE','ORDER BY','LIMIT','INNER JOIN','COUNT','SUM','GROUP BY','INSERT','DELETE','UPDATE'];
+let state = { stage: 0, finished: false, query: '' };
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved && Array.isArray(saved.history) && saved.history.length <= 4) {
-    state = { history: saved.history, finished: Boolean(saved.finished), query: saved.query || '' };
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= tasks.length) {
+    state = { stage: saved.stage, finished: saved.stage === tasks.length && Boolean(saved.finished), query: saved.query || '' };
   }
 } catch {}
-query.value = state.query;
-let snapshot;
-let pending;
-let busy = false;
-
+let solved = false, busy = false, summary;
+el('query').value = state.query;
 function save() {
-  state.query = query.value;
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+  state.query = el('query').value;
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
 }
-
-function message(text, kind = '') {
-  byId('query-status').textContent = text;
-  byId('query-status').dataset.kind = kind;
-}
-
-function request(action, sql = '') {
+function request(action, query = '') {
   return new Promise((resolve, reject) => {
     const worker = new Worker('./worker.js');
-    const timeout = setTimeout(() => {
-      worker.terminate();
-      reject(new Error('Päring võttis liiga kaua aega.'));
-    }, 5000);
-    const stop = () => { clearTimeout(timeout); worker.terminate(); };
-    worker.onmessage = ({ data }) => {
-      stop();
-      if (data.error) reject(new Error(data.error));
-      else resolve(data);
-    };
+    const timer = setTimeout(() => { worker.terminate(); reject(new Error('SQL-käsk võttis liiga kaua aega.')); }, 5000);
+    const stop = () => { clearTimeout(timer); worker.terminate(); };
+    worker.onmessage = ({ data }) => { stop(); data.error ? reject(new Error(data.error)) : resolve(data); };
     worker.onerror = () => { stop(); reject(new Error('SQL-mootor ei käivitunud.')); };
-    worker.postMessage({ action, query: sql, seed, history: state.history });
+    worker.postMessage({ action, query, stage: state.stage });
   });
 }
-
-function clearDecision() {
-  pending = null;
-  byId('decision').hidden = true;
+function status(text, kind = '') {
+  el('query-status').textContent = text;
+  el('query-status').dataset.kind = kind;
 }
-
-function renderSummary() {
-  const remaining = 75 - snapshot.elapsed;
-  byId('progress').textContent = snapshot.count + ' / 4 edastust';
-  const metrics = [
-    ['Aega järel', remaining + ' min'],
-    ['Punkte', snapshot.points + ' / 180'],
-    ['Heliliike', snapshot.genres + ' / 3']
-  ];
-  byId('metrics').replaceChildren(...metrics.map(([label, value]) => {
-    const item = document.createElement('div');
-    const title = document.createElement('span');
-    const number = document.createElement('strong');
-    title.textContent = label;
-    number.textContent = value;
-    item.append(title, number);
+function render() {
+  if (!summary) return;
+  el('progress').textContent = state.stage + ' / ' + tasks.length + ' ülesannet';
+  const metrics = [['Aega järel', (75 - summary.minutes) + ' min'], ['Punkte', summary.points + ' / 180'], ['Heliliike', summary.genres + ' / 3']];
+  el('metrics').replaceChildren(...metrics.map(([label, value]) => {
+    const item = document.createElement('div'), title = document.createElement('span'), number = document.createElement('strong');
+    title.textContent = label; number.textContent = value; item.append(title, number); return item;
+  }));
+  el('task-list').replaceChildren(...tasks.map((task, i) => {
+    const item = document.createElement('li');
+    item.textContent = (i < state.stage ? '✓ ' : '') + task.title;
     return item;
   }));
-  const log = byId('log');
-  log.replaceChildren();
-  if (!snapshot.log.length) log.textContent = 'Ühtegi salvestist pole veel edastatud.';
-  for (const choice of state.history) {
-    const entry = snapshot.log.find(item => item.reel_id === choice.reel_id);
-    const line = document.createElement('p');
-    line.textContent = entry.title + ' · ' + entry.channel + ' · ' + entry.minutes +
-      ' min · kvaliteet ' + entry.quality + ' · ' + entry.points + ' p';
-    log.append(line);
+  el('log').replaceChildren(...summary.log.map(entry => {
+    const p = document.createElement('p');
+    p.textContent = entry.title + ' · ' + entry.channel + ' · ' + entry.minutes + ' min · ' + entry.points + ' p';
+    return p;
+  }));
+  const index = solved ? state.stage - 1 : state.stage;
+  const task = tasks[index];
+  el('current-task').hidden = !task || state.finished;
+  if (task) {
+    el('task-number').textContent = 'Ülesanne ' + (index + 1) + ' / ' + tasks.length;
+    el('task-title').textContent = task.title;
+    el('task-goal').textContent = task.goal;
+    el('task-skills').textContent = 'SQL: ' + task.skills.map(i => skills[i - 1]).join(', ');
   }
-  byId('finish').disabled = state.finished || snapshot.count === 0;
-  if (snapshot.count === 4 || !snapshot.available.some(option => option.quality >= 65)) state.finished = true;
-  if (state.finished) {
-    const success = snapshot.genres >= 3 && snapshot.points >= 180;
-    byId('ending').textContent = success
-      ? 'Saade jõudis eetrisse tervikuna.'
-      : snapshot.genres >= 2 && snapshot.points >= 120
-        ? 'Saade jõudis eetrisse osaliselt. Mõni helikiht jäi puudu.'
-        : 'Eetrisse jõudis vaid katkendlik salvestis. Proovi teistsugust edastusplaani.';
-    if (success) byId('ending').textContent = 'Saade jõudis eetrisse tervikuna. Taastasid vähemalt kolm heliliiki ja piisava kvaliteedi.';
-    byId('finish').disabled = true;
-    clearDecision();
-  } else {
-    byId('ending').textContent = '';
-  }
+  el('next').hidden = !solved || state.stage === tasks.length;
+  el('finish').hidden = state.stage !== tasks.length || state.finished;
+  el('ending').textContent = state.finished
+    ? 'Saade on taastatud! Kõik ülesanded on lahendatud ja eetriplaan vastab eesmärgile.'
+    : state.stage === tasks.length ? 'Eetriplaan on valmis. Lõpeta saade.' : '';
 }
-
-async function refresh() {
-  snapshot = (await request('summary')).summary;
-  renderSummary();
-  save();
-}
-
-function choose(reelId, channelId) {
-  if (state.finished || busy) return;
-  const option = snapshot.available.find(item => item.reel_id === reelId && item.channel_id === channelId);
-  if (!option) { message('See edastus pole enam võimalik. Käivita päring uuesti.', 'error'); return; }
-  if (option.quality < 65) { message('Heli kvaliteet jääb alla 65. Vali teine ühendus ja proovi uuesti.', 'error'); return; }
-  pending = option;
-  byId('decision-detail').textContent = option.title + ' · ' + option.channel + ' · ' +
-    option.minutes + ' min · kvaliteet ' + option.quality + ' · ' + option.points + ' punkti. ' +
-    (option.quality < 65 ? 'See kvaliteet ei anna punkte.' : 'Edastus lisatakse eetriplaani.');
-  byId('decision').hidden = false;
-  byId('confirm').focus();
-}
-
-function renderResult(result) {
-  const root = byId('output');
-  root.replaceChildren();
-  const reelIndex = result.columns.findIndex(column => column.toLowerCase() === 'reel_id');
-  const channelIndex = result.columns.findIndex(column => column.toLowerCase() === 'channel_id');
-  const table = document.createElement('table');
-  const head = table.createTHead().insertRow();
-  for (const column of result.columns) {
-    const cell = document.createElement('th');
-    cell.scope = 'col';
-    cell.textContent = column;
-    head.append(cell);
-  }
-  const selectable = reelIndex >= 0 && channelIndex >= 0;
-  if (selectable) {
-    const cell = document.createElement('th');
-    cell.scope = 'col';
-    cell.textContent = 'Edastus';
-    head.append(cell);
-  }
+function output(result) {
+  const root = el('output'); root.replaceChildren();
+  if (!result.columns.length) return;
+  const table = document.createElement('table'), head = table.createTHead().insertRow();
+  for (const name of result.columns) { const th = document.createElement('th'); th.textContent = name; head.append(th); }
   const body = table.createTBody();
-  let eligible = 0;
-  for (const values of result.rows) {
-    const row = body.insertRow();
-    for (const value of values) row.insertCell().textContent = value ?? 'NULL';
-    if (selectable) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'secondary';
-      button.textContent = 'Vali';
-      const option = snapshot.available.find(item =>
-        item.reel_id === values[reelIndex] && item.channel_id === values[channelIndex]);
-      const valid = option && option.quality >= 65;
-      if (valid) eligible += 1;
-      button.disabled = state.finished || !valid;
-      if (!valid) button.title = option ? 'Kvaliteet jääb alla 65.' : 'Edastus pole praegu võimalik.';
-      button.onclick = () => choose(values[reelIndex], values[channelIndex]);
-      row.insertCell().append(button);
-    }
+  for (const row of result.rows) {
+    const line = body.insertRow();
+    for (const value of row) line.insertCell().textContent = value ?? 'NULL';
   }
   root.append(table);
-  if (selectable && !state.finished && eligible === 0) {
-    message('Tulemus ei sisalda sobivat edastust. Vali päringuga võimalus, mille kvaliteet on vähemalt 65.', 'error');
-    return;
-  }
-  message((result.truncated ? 'Kuvatud 100 esimest rida.' : 'Ridu: ' + result.rows.length + '.') +
-    (selectable ? '' : ' Edastamiseks lisa tulemusse reel_id ja channel_id.'));
 }
-
-async function perform(action) {
-  if (busy) return;
-  busy = true;
-  byId('run').disabled = true;
-  byId('confirm').disabled = true;
-  try { await action(); }
-  catch (error) { message(error.message, 'error'); }
-  finally { busy = false; byId('run').disabled = false; byId('confirm').disabled = false; }
-}
-
-byId('query-form').onsubmit = event => {
+el('query-form').onsubmit = async event => {
   event.preventDefault();
-  perform(async () => {
-    clearDecision();
-    byId('output').replaceChildren();
-    message('Käivitan päringut…');
-    const result = await request('query', query.value);
-    renderResult(result);
-  });
+  if (busy || solved || state.finished) return;
+  busy = true; el('run').disabled = true;
+  status('Käivitan SQL-i…'); el('output').replaceChildren();
+  try {
+    const result = await request('query', el('query').value);
+    output(result);
+    if (result.correct) {
+      state.stage++; solved = true; summary = result.summary;
+      status('Õige! Ülesanne on täidetud.' + (result.changed ? ' Eetriplaan salvestati.' : ' Ridu: ' + result.rows.length + '.'), 'success');
+      render(); save();
+    } else {
+      status(result.changed ? 'Muudatus ei vasta ülesandele ja seda ei salvestatud.' : 'Päring käivitus. Kontrolli tulemust ülesande eesmärgi järgi.', 'error');
+    }
+  } catch (error) { status(error.message, 'error'); }
+  finally { busy = false; el('run').disabled = solved || state.finished; }
 };
-
-byId('confirm').onclick = () => {
-  if (!pending || state.finished) return;
-  const choice = pending;
-  perform(async () => {
-    const previous = state.history;
-    state.history = [...previous, { reel_id: choice.reel_id, channel_id: choice.channel_id }];
-    try { await refresh(); }
-    catch (error) { state.history = previous; throw error; }
-    clearDecision();
-    byId('output').replaceChildren();
-    message('Edastus on päevikus. Uuri järgmisi võimalusi.');
-  });
+el('next').onclick = () => {
+  solved = false; el('query').value = ''; el('run').disabled = false;
+  el('output').replaceChildren(); status(''); render(); save(); el('query').focus();
 };
-byId('cancel').onclick = clearDecision;
-byId('finish').onclick = () => {
-  if (busy || !snapshot || !snapshot.count) return;
-  state.finished = true;
-  renderSummary();
-  save();
-};
-function insertExample(sql) {
-  if (query.value.trim() && !confirm('Kas asendada praegune päring?')) return;
-  query.value = sql;
-  save();
-  query.focus();
-}
-byId('example').onclick = () => insertExample('SELECT *\nFROM options\nORDER BY points DESC;');
-
-const optionalExamples = [
-  ['case', `SELECT reel_id, channel_id, title, channel, quality,
-  CASE WHEN quality >= 65 THEN 'Sobib' ELSE 'Liiga mürarikas' END AS hinnang
-FROM options
-ORDER BY quality DESC;`],
-  ['rank', `WITH jarjestatud AS (
-  SELECT reel_id, channel_id, title, channel, quality, minutes,
-    row_number() OVER (
-      PARTITION BY reel_id ORDER BY quality DESC, minutes, channel_id
-    ) AS koht
-  FROM options
-  WHERE quality >= 65
-)
-SELECT reel_id, channel_id, title, channel, quality, minutes
-FROM jarjestatud
-WHERE koht = 1
-ORDER BY quality DESC;`]
-];
-for (const [name, sql] of optionalExamples) {
-  byId(name + '-query').textContent = sql;
-  byId('use-' + name).onclick = () => insertExample(sql);
-}
-query.oninput = save;
-query.onkeydown = event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-    event.preventDefault();
-    byId('query-form').requestSubmit();
-  }
-};
-byId('restart').onclick = () => {
+el('finish').onclick = () => { state.finished = true; solved = false; el('run').disabled = true; render(); save(); };
+el('restart').onclick = () => {
   if (busy || !confirm('Kas alustada uut eetriplaani?')) return;
-  perform(async () => {
-    const previous = state;
-    state = { history: [], finished: false, query: '' };
-    try { await refresh(); }
-    catch (error) { state = previous; throw error; }
-    query.value = '';
-    save();
-    clearDecision();
-    byId('output').replaceChildren();
-    message('Uus eetriplaan on valmis.');
-  });
+  state = { stage: 0, finished: false, query: '' }; solved = false;
+  el('query').value = ''; el('run').disabled = false; el('output').replaceChildren(); status(''); save(); refresh();
 };
-
+el('query').oninput = save;
+el('query').onkeydown = event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); el('query-form').requestSubmit(); }
+};
 for (const [table, columns] of schema) {
-  const line = document.createElement('p');
-  const title = document.createElement('strong');
-  title.textContent = table + ' ';
-  line.append(title, document.createTextNode(columns));
-  byId('tables').append(line);
+  const line = document.createElement('p'), title = document.createElement('strong');
+  title.textContent = table + ' '; line.append(title, document.createTextNode(columns)); el('tables').append(line);
 }
-
-perform(async () => {
-  try { await refresh(); }
-  catch (error) {
-    state = { history: [], finished: false, query: state.query };
-    await refresh();
-    message('Eelmist mänguseisu ei saanud taastada. Alustati uut plaani.', 'error');
-  }
-});
+async function refresh() {
+  try { summary = (await request('summary')).summary; render(); el('run').disabled = state.finished; }
+  catch (error) { status(error.message, 'error'); }
+}
+refresh();

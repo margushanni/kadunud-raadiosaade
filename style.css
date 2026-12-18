@@ -17,3 +17,12 @@ ol{padding-left:1.4rem;color:var(--muted)}
 .sql-examples h3{margin-top:1rem}
 .sql-examples pre{overflow:auto;background:var(--bg);padding:.75rem;border-radius:8px;font-size:.85rem}
 @media(max-width:780px){.workspace .sql-examples{margin-inline:.85rem}}
+.intro{padding:1.8rem 0 1.5rem}
+h1{font-size:clamp(2.6rem,6vw,5.4rem);line-height:1}
+#current-task{border-left:3px solid var(--accent);padding:.8rem 0 .1rem 1rem;margin-top:1rem}
+#current-task .eyebrow{font-size:.75rem}
+#task-skills{font-size:.9rem;color:var(--mint)}
+#query-status[data-kind=success]{color:var(--mint)}
+#query-status[data-kind=error]{color:var(--error)}
+#ending:not(:empty){border-left:3px solid var(--accent)}
+#task-list li{margin:.35rem 0}

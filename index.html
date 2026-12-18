@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kadunud raadiosaade</title>
-  <meta name="description" content="Taasta kadunud raadiosaade SQL-päringute ja edastusotsustega.">
+  <meta name="description" content="Taasta kadunud raadiosaade SQL-käskudega.">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="game.js"></script>
 </head>
@@ -13,57 +13,40 @@
   <main class="shell">
     <section class="intro">
       <div><p class="eyebrow">Ööraadio · otse-eetri eel</p><h1>Kadunud raadiosaade</h1></div>
-      <p class="premise">Torm kustutas saare raadioarhiivi eetriplaani. Salvestised on alles, kuid saate alguseni jääb 75 minutit. Vali, mida ja millise ühenduse kaudu taastada.</p>
+      <p class="premise">Torm rikkus saare raadioarhiivi eetriplaani. Taasta saade SQL-i abil. Sul on 75 minutit ja kuni neli edastust.</p>
     </section>
     <div class="game">
       <section class="card investigation">
         <div class="section-head"><h2>Saate taastamine</h2><span id="progress"></span></div>
         <div class="mission">
           <h3>Eesmärk</h3>
-          <p>Taasta vähemalt kolm heliliiki ja kogu vähemalt 180 punkti. Üle 4 salvestise saata ei saa. Kvaliteet alla 65 ei anna punkte.</p>
+          <p>Taasta kolm heliliiki ja kogu vähemalt 180 punkti. Uuri andmeid ning paranda eetriplaani SQL-käskudega.</p>
           <div class="metrics" id="metrics" aria-live="polite"></div>
-          <h3>Edastuse tingimused</h3>
-          <p>Otseühendus on kiire, kuid mürarikas. Varuühendus säästab heli ja võtab rohkem aega. Kvaliteet on 100 miinus tundlikkuse ja müra korrutis. Punktid on salvestise väärtus korda kvaliteet jagatud sajaga. Edastusaeg koosneb seadistusajast ja faili saatmise ajast, mis ümardatakse üles täisminutini. Kui aega või edastuskohti enam pole, lõpeb saade.</p>
-          <h3>Kuidas mängida</h3>
-          <ol>
-            <li>Uuri salvestisi ja ühendusi SQL-päringuga.</li>
-            <li>Lisa tulemusse <code>reel_id</code> ja <code>channel_id</code>. Vali edastus, mille kvaliteet on vähemalt 65. Mäng kontrollib valikut andmebaasi põhjal.</li>
-            <li>Järgmine päring arvestab kulunud aega ja tehtud valikuid.</li>
-          </ol>
-          <details><summary>Edastuste päevik</summary><div id="log"></div></details>
-          <button type="button" class="secondary" id="finish" disabled>Lõpeta saade</button>
+          <details><summary>Ülesannete loend</summary><ol id="task-list"></ol></details>
+          <details><summary>Eetriplaan</summary><div id="log"></div></details>
+          <div id="current-task">
+            <p class="eyebrow" id="task-number"></p>
+            <h3 id="task-title"></h3>
+            <p id="task-goal"></p>
+            <p id="task-skills"></p>
+          </div>
           <p id="ending" role="status"></p>
+          <button type="button" class="secondary" id="finish" hidden>Lõpeta saade</button>
         </div>
       </section>
       <section class="card workspace">
         <div class="section-head"><h2>SQL-töölaud</h2><span>SQLite</span></div>
         <details class="schema" open><summary>Tabelid ja seosed</summary><div id="tables"></div>
-          <p><code>options</code> näitab praegu võimalikke edastusi. Seosta <code>reels</code> ja <code>channels</code> päevikuga võtmete kaudu.</p>
+          <p><code>transmissions</code> seob salvestise ühendusega. <code>dispatches</code> näitab plaani koos aja, kvaliteedi ja punktidega. <code>candidates</code> sisaldab kõiki kombinatsioone.</p>
         </details>
         <form id="query-form">
-          <label for="query">SQL-päring</label><textarea id="query" rows="6" spellcheck="false"></textarea>
-          <div class="actions"><button type="submit" class="primary" id="run">Käivita päring</button><button type="button" class="secondary" id="example">Lisa näidispäring</button></div>
+          <label for="query">SQL-päring või käsk</label><textarea id="query" rows="6" spellcheck="false" placeholder="Kirjuta SQL siia"></textarea>
+          <div class="actions"><button type="submit" class="primary" id="run">Käivita SQL</button><button type="button" class="secondary" id="next" hidden>Järgmine ülesanne</button></div>
         </form>
-        <details class="sql-examples">
-          <summary>Vabatahtlikud SQL-näited</summary>
-          <p>Neid päringuid saad kasutada edastuste võrdlemiseks. Muuda neid julgelt ja käivita töölaual.</p>
-          <h3>Kvaliteedi hindamine · CASE</h3>
-          <p>Jaga võimalused kvaliteedi järgi sobivateks ja liiga mürarikasteks.</p>
-          <pre><code id="case-query"></code></pre>
-          <button type="button" class="secondary" id="use-case">Lisa CASE-päring</button>
-          <h3>Parim ühendus · row_number()</h3>
-          <p>Järjesta iga salvestise sobivad ühendused kvaliteedi järgi ja näita esimest.</p>
-          <pre><code id="rank-query"></code></pre>
-          <button type="button" class="secondary" id="use-rank">Lisa järjestamise päring</button>
-        </details>
-        <div class="results"><h3>Tulemus</h3><p id="query-status" role="status"></p><div id="output"></div></div>
-        <div id="decision" class="mission" hidden>
-          <h3>Kinnita edastus</h3><p id="decision-detail"></p>
-          <div class="actions"><button type="button" id="confirm" class="primary">Saada eetrisse</button><button type="button" id="cancel" class="secondary">Tühista</button></div>
-        </div>
+        <div class="results"><h3>Tulemus ja tagasiside</h3><p id="query-status" role="status"></p><div id="output"></div></div>
       </section>
     </div>
-    <footer><span>Mänguseis salvestub sellesse brauserisse.</span><button type="button" id="restart" class="secondary">Alusta uuesti</button></footer>
+    <footer><span>Mänguseis salvestub sellesse brauserisse.</span><button type="button" class="secondary" id="restart">Alusta uuesti</button></footer>
   </main>
 </body>
 </html>
