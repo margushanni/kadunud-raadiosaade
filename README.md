@@ -44,4 +44,4 @@ Näiteks sobivate edastuste võrdlemiseks:
 
 ## Avaldamine
 
-GitHubi main-haru muudatused avaldatakse GitHub Actionsi kaudu aadressil http://5.222.36.249/kadunud-saadetis/. Töövoog kasutab hoidla saladust DEPLOY_SSH_KEY ja piiratud serverikontot. Avaldamise olekut näeb GitHubi Actions vaates.
+GitHubi main-haru muudatused avaldatakse GitHub Actionsi kaudu aadressil [http://5.222.36.249/kadunud-raadiosaade/](http://5.222.36.249/kadunud-raadiosaade/). Töövoog kasutab hoidla saladust DEPLOY_SSH_KEY ja piiratud serverikontot. Avaldamise olekut näeb GitHubi Actions vaates.
