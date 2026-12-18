@@ -15,3 +15,7 @@ Mäng töötab brauseris. Päringuid käitab sql.js ning edenemine salvestatakse
 ## Sõltuvus
 
 Failid kaustas vendor pärinevad sql.js projektist. Litsents asub failis vendor/LICENSE.
+
+## Automaatne avaldamine
+
+GitHubi main-haru muudatused avaldatakse GitHub Actionsi kaudu aadressil http://5.222.36.249/kadunud-saadetis/. Töövoog kasutab hoidla saladust DEPLOY_SSH_KEY ja piiratud serverikontot. Avaldamise olekut näeb GitHubi Actions vaates.
