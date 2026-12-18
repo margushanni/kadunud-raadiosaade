@@ -1,69 +1,48 @@
-export const schema = {
-  kaubad: 'konteiner, kaup, kogus, saabus',
-  manifest: 'konteiner, sihtkoht',
-  inventuur: 'konteiner, loetud_kogus, aeg',
-  umbersuunamised: 'konteiner, terminal, kaart, aeg',
-  tootajad: 'kaart, nimi, roll',
-  varavalogi: 'konteiner, varav, veok, aeg',
-  vastuvott: 'veok, ladu, konteiner, aeg'
-};
+export const schema = [
+  ['reels', 'reel_id (PK), title, genre, size_mb, fragility, value'],
+  ['channels', 'channel_id (PK), name, rate_mb, setup_min, noise'],
+  ['transmissions', 'reel_id (PK, FK → reels), channel_id (FK → channels), minutes, quality, points'],
+  ['options', 'reel_id, channel_id, title, genre, channel, minutes, quality, points']
+];
 
 export const seed = `
-CREATE TABLE kaubad (konteiner TEXT PRIMARY KEY, kaup TEXT, kogus INTEGER, saabus TEXT);
-INSERT INTO kaubad VALUES
- ('LH-208','Navigatsioonimajakad',12,'2026-10-17 19:42'),
- ('LH-214','Päästevestid',40,'2026-10-17 19:51'),
- ('LH-217','Navigatsioonimajakad',24,'2026-10-17 20:16'),
- ('LH-221','Poiketid',18,'2026-10-17 21:28'),
- ('LH-226','Navigatsioonimajakad',10,'2026-10-17 22:08');
-CREATE TABLE manifest (konteiner TEXT PRIMARY KEY, sihtkoht TEXT);
-INSERT INTO manifest VALUES ('LH-208','Põhjaladu'),('LH-214','Idaladu'),('LH-217','Põhjaladu'),('LH-221','Tehnikaladu'),('LH-226','Põhjaladu');
-CREATE TABLE inventuur (konteiner TEXT PRIMARY KEY, loetud_kogus INTEGER, aeg TEXT);
-INSERT INTO inventuur VALUES
- ('LH-208',12,'2026-10-18 06:05'),('LH-214',40,'2026-10-18 06:07'),('LH-217',0,'2026-10-18 06:10'),
- ('LH-221',17,'2026-10-18 06:12'),('LH-226',10,'2026-10-18 06:13');
-CREATE TABLE umbersuunamised (konteiner TEXT, terminal TEXT, kaart TEXT, aeg TEXT);
-INSERT INTO umbersuunamised VALUES
- ('LH-214','T-02','K-105','2026-10-17 22:12'),('LH-217','T-03','K-118','2026-10-18 01:14'),
- ('LH-221','T-03','K-109','2026-10-18 01:20'),('LH-226','T-05','K-121','2026-10-18 02:05');
-CREATE TABLE tootajad (kaart TEXT PRIMARY KEY, nimi TEXT, roll TEXT);
-INSERT INTO tootajad VALUES ('K-105','Kärt Vaher','Vahetuse juht'),('K-109','Oskar Ilves','Laotööline'),
- ('K-118','Marta Rannamäe','Logistik'),('K-121','Rasmus Lepp','Väravavalvur');
-CREATE TABLE varavalogi (konteiner TEXT, varav TEXT, veok TEXT, aeg TEXT);
-INSERT INTO varavalogi VALUES
- ('LH-217','V-2','604 LHE','2026-10-18 01:29'),('LH-221','V-1','779 LHM','2026-10-18 01:35'),
- ('LH-226','V-2','190 LHX','2026-10-18 02:21');
-CREATE TABLE vastuvott (veok TEXT, ladu TEXT, konteiner TEXT, aeg TEXT);
-INSERT INTO vastuvott VALUES
- ('604 LHE','Tehnikaladu','LH-201','2026-10-17 16:00'),
- ('604 LHE','Kailadu 6','LH-217','2026-10-18 01:47'),
- ('779 LHM','Tehnikaladu','LH-221','2026-10-18 01:56'),
- ('190 LHX','Põhjaladu','LH-226','2026-10-18 02:33');
+CREATE TABLE reels (
+  reel_id INTEGER PRIMARY KEY, title TEXT, genre TEXT, size_mb INTEGER,
+  fragility INTEGER, value INTEGER
+);
+INSERT INTO reels VALUES
+ (1,'Viimane öö sadamas','intervjuu',180,4,95),
+ (2,'Tuule keelpillid','muusika',260,2,85),
+ (3,'Saare kellad','heli',120,5,80),
+ (4,'Tagasitee','intervjuu',210,3,75),
+ (5,'Veealune koor','muusika',230,5,100),
+ (6,'Vana raadio signaal','heli',150,2,65);
+CREATE TABLE channels (
+  channel_id INTEGER PRIMARY KEY, name TEXT, rate_mb INTEGER,
+  setup_min INTEGER, noise INTEGER
+);
+INSERT INTO channels VALUES
+ (1,'Otseühendus',12,3,8),
+ (2,'Kaldarelee',8,5,3),
+ (3,'Varuühendus',5,4,1);
+CREATE TABLE transmissions (
+  reel_id INTEGER PRIMARY KEY REFERENCES reels(reel_id),
+  channel_id INTEGER REFERENCES channels(channel_id),
+  minutes INTEGER, quality INTEGER, points INTEGER
+);
+CREATE VIEW options AS
+WITH candidates AS (
+  SELECT r.reel_id, c.channel_id, r.title, r.genre, c.name AS channel,
+    c.setup_min + (r.size_mb + c.rate_mb - 1) / c.rate_mb AS minutes,
+    MAX(0, 100 - r.fragility * c.noise) AS quality, r.value
+  FROM reels r CROSS JOIN channels c
+  WHERE r.reel_id NOT IN (SELECT reel_id FROM transmissions)
+)
+SELECT reel_id, channel_id, title, genre, channel, minutes, quality,
+  CASE WHEN quality >= 65 THEN value * quality / 100 ELSE 0 END AS points
+FROM candidates
+WHERE minutes <= 75 - (SELECT COALESCE(SUM(minutes), 0) FROM transmissions)
+  AND (SELECT COUNT(*) FROM transmissions) < 4;
 `;
 
-export const missions = [
-  {
-    title: 'Tuvasta kadunud konteiner',
-    detail: 'Kõik navigatsioonimajakad pidid hommikul alles olema. Leia konteiner, millest inventuuri ajal ei leitud ühtki majakat.',
-    hint: 'Ühenda kaubad ja inventuur veeru konteiner järgi. Filtreeri kaup ja loetud_kogus.',
-    label: 'Konteineri kood', answer: 'LH-217',
-    success: 'Konteiner tuvastatud. Hommikul loeti selles null majakat.',
-    example: 'SELECT * FROM kaubad;'
-  },
-  {
-    title: 'Tuvasta kasutatud kaardi omanik',
-    detail: 'Leia, kelle nimele oli registreeritud kauba ümber suunamiseks kasutatud kaart.',
-    hint: 'Ühenda umbersuunamised ja tootajad veeru kaart järgi. Kasuta eelmises etapis leitud konteinerit.',
-    label: 'Töötaja ees- ja perekonnanimi', answer: 'Marta Rannamäe',
-    success: 'Kaardi omanik tuvastatud. Järgmiseks kontrolli veoki teekonda.',
-    example: 'SELECT * FROM umbersuunamised;'
-  },
-  {
-    title: 'Leia tegelik sihtkoht',
-    detail: 'Manifest näitab plaanitud sihtkohta. Leia värava- ja vastuvõtulogist, millisesse lattu sama veok kadunud konteineri tegelikult viis.',
-    hint: 'Ühenda varavalogi ja vastuvott nii veeru veok kui ka veeru konteiner järgi. Samal veokil võib olla varasemaid sõite.',
-    label: 'Lao nimi', answer: 'Kailadu 6',
-    success: 'Juhtum lahendatud. Kadunud majakad asuvad Kailaos 6.',
-    example: 'SELECT * FROM varavalogi;'
-  }
-];
+
