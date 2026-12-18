@@ -44,6 +44,18 @@
           <label for="query">SQL-päring</label><textarea id="query" rows="6" spellcheck="false"></textarea>
           <div class="actions"><button type="submit" class="primary" id="run">Käivita päring</button><button type="button" class="secondary" id="example">Lisa näidispäring</button></div>
         </form>
+        <details class="sql-examples">
+          <summary>Vabatahtlikud SQL-näited</summary>
+          <p>Neid päringuid saad kasutada edastuste võrdlemiseks. Muuda neid julgelt ja käivita töölaual.</p>
+          <h3>Kvaliteedi hindamine · CASE</h3>
+          <p>Jaga võimalused kvaliteedi järgi sobivateks ja liiga mürarikasteks.</p>
+          <pre><code id="case-query"></code></pre>
+          <button type="button" class="secondary" id="use-case">Lisa CASE-päring</button>
+          <h3>Parim ühendus · row_number()</h3>
+          <p>Järjesta iga salvestise sobivad ühendused kvaliteedi järgi ja näita esimest.</p>
+          <pre><code id="rank-query"></code></pre>
+          <button type="button" class="secondary" id="use-rank">Lisa järjestamise päring</button>
+        </details>
         <div class="results"><h3>Tulemus</h3><p id="query-status" role="status"></p><div id="output"></div></div>
         <div id="decision" class="mission" hidden>
           <h3>Kinnita edastus</h3><p id="decision-detail"></p>

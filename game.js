@@ -201,12 +201,36 @@ byId('finish').onclick = () => {
   renderSummary();
   save();
 };
-byId('example').onclick = () => {
+function insertExample(sql) {
   if (query.value.trim() && !confirm('Kas asendada praegune päring?')) return;
-  query.value = 'SELECT *\nFROM options\nORDER BY points DESC;';
+  query.value = sql;
   save();
   query.focus();
-};
+}
+byId('example').onclick = () => insertExample('SELECT *\nFROM options\nORDER BY points DESC;');
+
+const optionalExamples = [
+  ['case', `SELECT reel_id, channel_id, title, channel, quality,
+  CASE WHEN quality >= 65 THEN 'Sobib' ELSE 'Liiga mürarikas' END AS hinnang
+FROM options
+ORDER BY quality DESC;`],
+  ['rank', `WITH jarjestatud AS (
+  SELECT reel_id, channel_id, title, channel, quality, minutes,
+    row_number() OVER (
+      PARTITION BY reel_id ORDER BY quality DESC, minutes, channel_id
+    ) AS koht
+  FROM options
+  WHERE quality >= 65
+)
+SELECT reel_id, channel_id, title, channel, quality, minutes
+FROM jarjestatud
+WHERE koht = 1
+ORDER BY quality DESC;`]
+];
+for (const [name, sql] of optionalExamples) {
+  byId(name + '-query').textContent = sql;
+  byId('use-' + name).onclick = () => insertExample(sql);
+}
 query.oninput = save;
 query.onkeydown = event => {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
