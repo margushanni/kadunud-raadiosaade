@@ -4,7 +4,7 @@ Torm rikkus saare raadioarhiivi eetriplaani. Taasta saade SQL-i abil. Sul on 75 
 
 ## Käivitamine
 
-Mängu saab avada aadressil [Kadunud raadiosaade](http://5.222.36.249/kadunud-raadiosaade/).
+Mängu saab avada aadressil [Kadunud raadiosaade](https://margushanni.dev/kadunud-raadiosaade/).
 
 Kohalikuks käivitamiseks ava terminal projekti kaustas ja käivita
 
@@ -94,4 +94,4 @@ Pildid on mängimise järjekorras. Vahepiltidel on ülesanne, sisestatud SQL ja 
 
 ## Avaldamine
 
-GitHubi `main`-haru muudatused avaldatakse GitHub Actionsi kaudu aadressil [http://5.222.36.249/kadunud-raadiosaade/](http://5.222.36.249/kadunud-raadiosaade/). Töövoog kasutab hoidla saladust `DEPLOY_SSH_KEY` ja piiratud serverikontot. Avaldamise olekut näeb GitHubi Actions vaates.
+GitHubi `main`-haru muudatused avaldatakse GitHub Actionsi kaudu aadressil [https://margushanni.dev/kadunud-raadiosaade/](https://margushanni.dev/kadunud-raadiosaade/). Töövoog kasutab hoidla saladust `DEPLOY_SSH_KEY` ja piiratud serverikontot. Avaldamise olekut näeb GitHubi Actions vaates.
