@@ -1,4 +1,5 @@
 import { schema, tasks } from './data.js';
+import { attachSqlCompletion } from './assets/sql-complete.js';
 const el = id => document.getElementById(id);
 const key = 'kadunud-raadiosaade-sql-v3';
 const skills = ['SELECT','FROM','DISTINCT','WHERE','võrdlused','AND','OR','IN','LIKE','ORDER BY','LIMIT','INNER JOIN','COUNT','SUM','GROUP BY','INSERT','UPDATE','DELETE'];
@@ -11,6 +12,7 @@ try {
 } catch {}
 let solved = false, busy = false, summary;
 el('query').value = state.query;
+attachSqlCompletion(el('query'), el('sql-suggestions'), el('completion-status'), schema.map(([name]) => name));
 function save() {
   state.query = el('query').value;
   try { localStorage.setItem(key, JSON.stringify(state)); } catch {}

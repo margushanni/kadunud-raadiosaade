@@ -40,7 +40,11 @@
           <p><code>transmissions</code> seob salvestise ühendusega. <code>dispatches</code> näitab plaani koos aja, kvaliteedi ja punktidega. <code>candidates</code> sisaldab kõiki kombinatsioone.</p>
         </details>
         <form id="query-form">
-          <label for="query">SQL-päring või käsk</label><textarea id="query" rows="6" spellcheck="false" placeholder="Kirjuta SQL siia"></textarea>
+          <label for="query">SQL-päring või käsk</label>
+          <textarea id="query" rows="6" spellcheck="false" autocomplete="off" role="combobox" aria-multiline="true" aria-autocomplete="list" aria-expanded="false" aria-controls="sql-suggestions" aria-describedby="completion-help" placeholder="Kirjuta SQL siia"></textarea>
+          <ul id="sql-suggestions" role="listbox" aria-label="SQL-i soovitused" hidden></ul>
+          <p id="completion-help">Soovitused ilmuvad kirjutades. Vali nooleklahvide ja Tab- või Enter-klahviga. Escape sulgeb loendi. Ctrl+Space avab soovitused.</p>
+          <span id="completion-status" class="visually-hidden" role="status"></span>
           <div class="actions"><button type="submit" class="primary" id="run">Käivita SQL</button><button type="button" class="secondary" id="next" hidden>Järgmine ülesanne</button></div>
         </form>
         <div class="results"><h3>Tulemus ja tagasiside</h3><p id="query-status" role="status"></p><div id="output"></div></div>

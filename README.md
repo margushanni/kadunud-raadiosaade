@@ -21,6 +21,8 @@ Seejärel ava [http://localhost:8000/](http://localhost:8000/).
 
 Andmeid saab uurida ka muude päringutega. Edenemine säilib selle brauseri kohalikus salvestusruumis.
 
+SQL-redaktor pakub kirjutamise ajal sobivaid märksõnu ja tabelinimesid. Vali soovitus nooleklahvide ja Tab- või Enter-klahviga või hiirega. Escape sulgeb loendi ja Ctrl+Space avab selle käsitsi.
+
 ## Andmebaas
 
 Mäng kasutab brauseris SQLite’i versiooni 3.49.1 teegi sql.js kaudu. Teegi litsents on failis `vendor/LICENSE`.

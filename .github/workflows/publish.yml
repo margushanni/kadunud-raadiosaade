@@ -26,4 +26,4 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           cp .github/deploy-known-hosts ~/.ssh/known_hosts
-          git archive HEAD index.html style.css game.js data.js worker.js vendor | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes kd-deploy@5.222.36.249 "deploy $GITHUB_SHA"
+          git archive HEAD index.html style.css game.js data.js worker.js vendor assets | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes kd-deploy@5.222.36.249 "deploy $GITHUB_SHA"
