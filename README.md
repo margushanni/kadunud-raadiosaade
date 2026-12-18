@@ -4,7 +4,7 @@ Eestikeelne SQL-mäng, kus taastad tormi järel raadiosaadet. Sul on 75 minutit 
 
 ## Käivitamine
 
-Mängu saab avada serveris [Kadunud raadiosaade](http://5.222.36.249/kadunud-saadetis/).
+Mängu saab avada serveris [Kadunud raadiosaade](http://5.222.36.249/kadunud-raadiosaade/).
 
 Kohalikuks käivitamiseks ava terminal projekti kaustas ja käivita
 
