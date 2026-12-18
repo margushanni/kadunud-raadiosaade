@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadunud saadetis · SQL-müsteerium</title>
+<meta name="description" content="Lahenda kolmeosaline sadamamüsteerium SQL-päringutega.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<header class="top"><div class="shell top-inner"><a href="../">Kõik mängud</a><span>SQL-müsteerium</span></div></header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">ÖINE VAHETUS · LAHE SADAM</p><h1>Kadunud<br>saadetis</h1></div>
+    <p class="premise">Hommikuse inventuuri ajal avastati, et navigatsioonimajakad on kadunud. Sadama logid on alles. Selgita välja, milline konteiner kadus, kelle kaardiga see ümber suunati ja kuhu see jõudis.</p>
+  </section>
+  <div class="game">
+    <aside class="card investigation" aria-labelledby="case-title">
+      <div class="section-head"><h2 id="case-title">Juhtum</h2><span id="progress"></span></div>
+      <nav id="steps" aria-label="Uurimise etapid"></nav>
+      <div class="mission">
+        <h3 id="mission-title"></h3><p id="mission-detail"></p>
+        <details id="hint"><summary>Vihje</summary><p id="hint-text"></p></details>
+        <form id="answer-form"><label for="answer" id="answer-label"></label><input id="answer" required autocomplete="off" maxlength="80"><button type="submit" class="primary">Kontrolli vastust</button></form>
+        <p id="answer-status" role="status"></p><button id="next" type="button" class="secondary" hidden>Järgmine etapp</button>
+      </div>
+    </aside>
+    <section class="card workspace" aria-labelledby="sql-title">
+      <div class="section-head"><h2 id="sql-title">SQL-töölaud</h2><span class="engine">SQLite</span></div>
+      <details class="schema"><summary>Tabelid ja veerud</summary><div id="tables"></div></details>
+      <form id="query-form">
+        <label for="query">SQL-päring</label><textarea id="query" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="actions"><button type="submit" class="primary" id="run">Käivita päring</button><button type="button" class="secondary" id="example">Lisa näidispäring</button></div>
+      </form>
+      <div class="results" aria-labelledby="result-title"><h3 id="result-title">Tulemus</h3><p id="query-status" role="status"></p><div id="output"></div></div>
+    </section>
+  </div>
+  <footer><span>Edenemine salvestatakse selles brauseris.</span><button type="button" id="restart" class="secondary">Alusta uuesti</button></footer>
+</main>
+</body>
+</html>
+
